@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyric Wallpaper</title>
+<style>
+:root{--ac:#ff3ea5;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d0b12;color:#eee9f6;font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:21px;margin:4px 0 14px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin:26px 0 10px}
+.pv{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;border:1px solid #2a2535}
+.pv iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+.np{background:#16131f;border:1px solid #2a2535;border-radius:14px;padding:14px;margin-top:12px}
+#ti{font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ar{opacity:.65;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
+.pr{height:4px;border-radius:2px;background:#2a2535;margin-bottom:12px}
+.pr i{display:block;height:100%;width:0;border-radius:2px;background:var(--ac)}
+.ctl{display:flex;gap:10px;justify-content:center}
+.ctl button{width:64px;height:48px;border-radius:14px;border:1px solid #2f2a3d;background:#1f1b2b;color:#fff;font-size:19px}
+.ctl button:active{background:#2a2540}
+#srcnote{margin-top:10px;font-size:12px;opacity:.6;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{text-align:left;background:#16131f;border:2px solid #2a2535;border-radius:14px;padding:10px;color:inherit;font:inherit}
+.card.sel{border-color:var(--ac)}
+.card .sw{display:block;height:44px;border-radius:9px;margin-bottom:8px}
+.card b{display:block}
+.card small{display:block;opacity:.6;font-size:12px}
+.panel{background:#16131f;border:1px solid #2a2535;border-radius:14px;padding:4px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #231f30}
+.row:last-child{border-bottom:0}
+.row>span,.row>label{flex:1}
+.row small{display:block;opacity:.6;font-size:12px}
+.row em{font-style:normal;font-size:12px;opacity:.8}
+.btn{background:var(--ac);color:#111;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600}
+.btn.alt{background:#2a2540;color:#fff}
+select,input[type=color]{background:#1f1b2b;color:#fff;border:1px solid #2f2a3d;border-radius:8px;padding:7px 8px;font:inherit}
+input[type=color]{width:46px;height:34px;padding:2px}
+input[type=range]{width:150px;accent-color:var(--ac)}
+input[type=checkbox]{accent-color:var(--ac);width:20px;height:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lyric Wallpaper</h1>
+  <div class="pv" id="pvbox"><iframe id="pv" src="index.html?preview=1"></iframe></div>
+  <div class="np">
+    <div id="ti">Nothing playing</div>
+    <div id="ar"></div>
+    <div class="pr"><i id="pg"></i></div>
+    <div class="ctl">
+      <button data-c="prev">⏮</button>
+      <button data-c="playpause" id="pp">⏯</button>
+      <button data-c="next">⏭</button>
+    </div>
+    <div id="srcnote"></div>
+  </div>
+
+  <h2>Set up</h2>
+  <div class="panel">
+    <div class="row"><span>Music access<small>Lets the app see what any music app is playing</small></span><em id="acc-st"></em><button class="btn" id="b-access">Allow</button></div>
+    <div class="row"><span>Full-screen lyrics<small>Great for a desk or charging stand</small></span><button class="btn alt" id="b-full">Open</button></div>
+    <div class="row"><span>Live wallpaper<small>Lyrics on your home and lock screen</small></span><button class="btn alt" id="b-wall">Set</button></div>
+  </div>
+
+  <h2>Themes</h2>
+  <div class="grid" id="themes"></div>
+
+  <h2>Customize</h2>
+  <div class="panel">
+    <div class="row"><label for="f-mode">Lyric style</label>
+      <select id="f-mode"><option value="mix">Network + bubbles</option><option value="net">Word network</option><option value="bubbles">Chat bubbles</option><option value="focus">Focus (big line)</option></select></div>
+    <div class="row"><label for="f-adaptive">Use album colors</label><input type="checkbox" id="f-adaptive"></div>
+    <div class="row"><label>Accent colors</label><input type="color" id="f-a"><input type="color" id="f-b"></div>
+    <div class="row"><label for="f-font">Font</label>
+      <select id="f-font"><option value="sans">Clean sans</option><option value="serif">Serif</option><option value="mono">Typewriter</option><option value="round">Rounded</option></select></div>
+    <div class="row"><label for="f-blur">Background blur</label><input type="range" id="f-blur" min="0" max="120"></div>
+    <div class="row"><label for="f-bg">Album art background</label><input type="checkbox" id="f-bg"></div>
+    <div class="row"><label for="f-frame">Glowing frame</label><input type="checkbox" id="f-frame"></div>
+    <div class="row"><label for="f-clock">Clock</label><input type="checkbox" id="f-clock"></div>
+    <div class="row"><label for="f-notch">Now-playing card</label><input type="checkbox" id="f-notch"></div>
+  </div>
+</main>
+
+<script src="android-bridge.js"></script>
+<script src="themes.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let state={theme:'neon',custom:null,access:false,app:''};
+let lastTrack=null,lastTick=null;
+const pv=$('#pv');
+const post=m=>{try{pv.contentWindow.postMessage(m,'*')}catch(e){}};
+const eff=()=>resolveCfg(state.theme,state.custom);
+const send=p=>{Object.assign(state,p);if(window.bridge)bridge.set(p)};
+const pushCfg=()=>post({lwcfg:{theme:state.theme,custom:state.custom}});
+
+function setCfg(patch){
+  const c=Object.assign({},eff(),patch);
+  send({theme:'custom',custom:c});refresh();pushCfg();
+}
+function buildThemes(){
+  const g=$('#themes');g.innerHTML='';
+  const items=THEMES.map(t=>({id:t.id,name:t.name,desc:t.desc}));
+  items.push({id:'custom',name:'My custom',desc:'Your own tweaks below'});
+  items.forEach(t=>{
+    const d=document.createElement('button');d.className='card';d.dataset.id=t.id;
+    const sw=document.createElement('i');sw.className='sw';
+    const b=document.createElement('b');b.textContent=t.name;
+    const s=document.createElement('small');s.textContent=t.desc;
+    d.append(sw,b,s);
+    d.onclick=()=>{
+      if(t.id==='custom')send({theme:'custom',custom:state.custom||eff()});else send({theme:t.id});
+      refresh();pushCfg();
+    };
+    g.appendChild(d);
+  });
+}
+const F={};
+['mode','adaptive','a','b','font','blur','bg','frame','clock','notch'].forEach(k=>F[k]=$('#f-'+k));
+F.mode.onchange=()=>setCfg({mode:F.mode.value});
+F.adaptive.onchange=()=>setCfg({adaptive:F.adaptive.checked});
+F.a.oninput=()=>setCfg({a:F.a.value});
+F.b.oninput=()=>setCfg({b:F.b.value});
+F.font.onchange=()=>setCfg({font:F.font.value});
+F.blur.oninput=()=>setCfg({blur:+F.blur.value});
+F.bg.onchange=()=>setCfg({bg:F.bg.checked?'art':'dark'});
+['frame','clock','notch'].forEach(k=>F[k].onchange=()=>setCfg({[k]:F[k].checked}));
+
+function refreshNow(){
+  $('#ti').textContent=lastTrack?lastTrack.title:'Nothing playing';
+  $('#ar').textContent=lastTrack?lastTrack.artist:'';
+  const d=(lastTick&&lastTick.duration>0)?lastTick.duration:(lastTrack&&lastTrack.duration)||0;
+  $('#pg').style.width=(lastTick&&d?Math.min(100,lastTick.position/d*100):0)+'%';
+  $('#pp').textContent=lastTick&&lastTick.playing?'⏸':'▶';
+  $('#srcnote').textContent=state.app?('Controlling '+state.app):(state.access?'Play something to get started':'Allow music access to see what is playing');
+  $('#acc-st').textContent=state.access?'✓ Allowed':'Needed';
+  $('#b-access').style.display=state.access?'none':'';
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(window.bridge)bridge.ctl(b.dataset.c)});
+$('#b-access').onclick=()=>window.bridge&&bridge.openAccess();
+$('#b-full').onclick=()=>window.bridge&&bridge.openFullscreen();
+$('#b-wall').onclick=()=>window.bridge&&bridge.openWallpaper();
+
+function refresh(){
+  const c=eff();
+  document.querySelectorAll('.card').forEach(d=>{
+    d.classList.toggle('sel',d.dataset.id===state.theme);
+    const col=d.dataset.id==='custom'?c:(THEMES.find(t=>t.id===d.dataset.id)||{cfg:c}).cfg;
+    d.querySelector('.sw').style.background='linear-gradient(135deg,'+col.a+','+col.b+')';
+  });
+  F.mode.value=c.mode;F.adaptive.checked=!!c.adaptive;F.a.value=c.a;F.b.value=c.b;F.font.value=c.font;
+  F.blur.value=c.blur;F.bg.checked=c.bg!=='dark';F.frame.checked=!!c.frame;F.clock.checked=!!c.clock;F.notch.checked=!!c.notch;
+  document.documentElement.style.setProperty('--ac',c.adaptive?'#ff3ea5':c.a);
+  refreshNow();
+}
+const box=$('#pvbox');
+new ResizeObserver(()=>{pv.style.transform='scale('+(box.clientWidth/1280)+')'}).observe(box);
+pv.onload=()=>{pushCfg();if(lastTrack)post({lwtrack:lastTrack});if(lastTick)post({lwtick:lastTick})};
+
+buildThemes();refresh();
+if(window.bridge){
+  bridge.onTrack(tr=>{lastTrack=tr;post({lwtrack:tr});refreshNow()});
+  bridge.onTick(s=>{lastTick=s;post({lwtick:s});refreshNow()});
+  bridge.onCfg(c=>{state.theme=c.theme;state.custom=c.custom;refresh();pushCfg()});
+  bridge.onStatus(s=>{state.access=!!s.access;state.app=s.app||'';refreshNow()});
+  bridge.getState().then(s=>{
+    state.theme=s.theme;state.custom=s.custom;
+    if(s.status){state.access=!!s.status.access;state.app=s.status.app||''}
+    lastTrack=s.track||null;lastTick=s.tick||null;
+    refresh();pushCfg();
+  });
+}
+</script>
+</body>
+</html>

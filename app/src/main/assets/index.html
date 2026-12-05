@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyric Wallpaper</title>
+<style>
+:root{--a:#ff3ea5;--b:#8a3cff;--blur:46px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0;background:#05030a;overflow:hidden;font-family:var(--font);color:#f6ecff}
+.stage{position:fixed;inset:0;overflow:hidden;background:#05030a}
+.bg{position:absolute;left:-10%;top:-10%;width:120%;height:120%;filter:blur(var(--blur)) saturate(1.4);opacity:.7}
+.nobg .bg{opacity:0}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(0,0,0,.75) 100%)}
+.frame{position:absolute;inset:12px;border:2px solid var(--a);border-radius:26px;box-shadow:0 0 16px var(--a),0 0 64px var(--b),inset 0 0 50px rgba(0,0,0,.45);animation:pulse 4s ease-in-out infinite}
+.noframe .frame{display:none}
+@keyframes pulse{50%{box-shadow:0 0 26px var(--a),0 0 90px var(--b),inset 0 0 50px rgba(0,0,0,.45)}}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(330px,72%);box-sizing:border-box;background:#000;border:2px solid var(--a);border-top:0;border-radius:0 0 24px 24px;padding:12px 14px 14px;display:flex;gap:12px;align-items:center;z-index:3;box-shadow:0 8px 28px -6px var(--a)}
+.noframe .notch{border-color:transparent;box-shadow:0 8px 28px -10px var(--a)}
+.nonotch .notch{display:none}
+.notch canvas{width:46px;height:46px;border-radius:10px;flex:none}
+.meta{flex:1;min-width:0}
+.ti{font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar{font-size:12px;opacity:.6;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr{height:3px;border-radius:2px;background:rgba(255,255,255,.18)}
+.pr i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--a),var(--b))}
+.clock{position:absolute;top:112px;left:0;right:0;text-align:center;z-index:2;pointer-events:none}
+.nonotch .clock{top:52px}
+.noclock .clock{display:none}
+.clock .d{font-size:15px;opacity:.7;letter-spacing:.02em}
+.clock .h{font-size:clamp(54px,12vw,104px);font-weight:200;line-height:1;text-shadow:0 0 40px var(--a)}
+#net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bubbles{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(440px,82%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:2;font-size:15px}
+.b{padding:9px 16px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);opacity:.38;text-align:center}
+.b.cur{opacity:1;color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--a),var(--b));animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.9) translateY(10px);opacity:0}}
+[data-mode=net] .bubbles{display:none}
+[data-mode=bubbles] #net,[data-mode=focus] #net{display:none}
+@media (orientation:portrait){[data-mode=mix] .bubbles{bottom:6%}.clock{top:92px}}
+[data-mode=bubbles] .bubbles{bottom:auto;top:56%;transform:translate(-50%,-50%);font-size:clamp(18px,3.2vw,28px);width:min(620px,86%)}
+[data-mode=focus] .bubbles{bottom:auto;top:55%;transform:translate(-50%,-50%);width:min(900px,90%);font-size:clamp(20px,3.4vw,44px);gap:18px}
+[data-mode=focus] .b{background:none;border:0;backdrop-filter:none;padding:0;font-weight:700}
+[data-mode=focus] .b.cur{background:none;color:#fff;text-shadow:0 0 30px var(--a),0 0 8px var(--a)}
+@media (prefers-reduced-motion:reduce){.frame,.b.cur{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" data-mode="mix">
+  <canvas class="bg" id="bg" width="160" height="160"></canvas>
+  <div class="vig"></div>
+  <div class="frame"></div>
+  <div class="notch">
+    <canvas id="art" width="92" height="92"></canvas>
+    <div class="meta"><div class="ti" id="ti"></div><div class="ar" id="ar"></div><div class="pr"><i id="pg"></i></div></div>
+  </div>
+  <div class="clock"><div class="d" id="dt"></div><div class="h" id="tm"></div></div>
+  <canvas id="net"></canvas>
+  <div class="bubbles" id="bub"></div>
+</div>
+<script src="android-bridge.js"></script>
+<script src="themes.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),net=$('#net'),x=net.getContext('2d');
+let cfg=resolveCfg('neon'),dyn=null,artImg=null,t=0,playing=true,demo=true,dpr=1,curKey='';
+let np={title:'Neon Static (demo)',artist:'Placeholder Artist',duration:40};
+let L=[
+ {t:0,x:'city lights are folding into rain'},
+ {t:4,x:'i keep your name inside my pocket'},
+ {t:8,x:'every window hums the same refrain'},
+ {t:12,x:'slow and golden, hold on to it'},
+ {t:16,x:'we were static, we were stars'},
+ {t:20,x:'drifting gently through the dark'},
+ {t:24,x:'tell me where the quiet goes'},
+ {t:28,x:'when the morning starts to glow'},
+ {t:32,x:'stay a little longer here'},
+ {t:36,x:'let the neon call us home'}
+];
+let nodes=[],lastLine=-1,lastKey='',popAt=0;
+
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let v=Math.imul(s^s>>>15,1|s);v=v+Math.imul(v^v>>>7,61|v)^v;return((v^v>>>14)>>>0)/4294967296}}
+const portrait=()=>innerHeight>innerWidth*1.1;
+function build(){
+  nodes=[];
+  L.forEach((ln,i)=>{
+    const r=rng(i*977+13),ws=ln.x.split(' '),base=.3+(i%3)*.14+r()*.05;
+    ws.forEach((w,k)=>{
+      const f=ws.length>1?k/(ws.length-1):.5;
+      const fy=base+Math.sin(f*Math.PI*1.5+i)*.07+(r()-.5)*.04;
+      nodes.push({w,li:i,k,fx:.16+f*.68+(r()-.5)*.05,fy:portrait()?.34+(fy-.3)*.62:fy});
+    });
+  });
+}
+const cols=()=>cfg.adaptive&&dyn?dyn:{a:cfg.a,b:cfg.b};
+function drawArt(c){
+  const g=c.getContext('2d'),W=c.width,H=c.height;
+  if(artImg){g.drawImage(artImg,0,0,W,H);return}
+  const k=cols(),l=g.createLinearGradient(0,0,W,H);
+  l.addColorStop(0,'#120a1c');l.addColorStop(1,k.b);g.fillStyle=l;g.fillRect(0,0,W,H);
+  let r=g.createRadialGradient(W*.66,H*.36,0,W*.66,H*.36,W*.55);r.addColorStop(0,k.a);r.addColorStop(1,'transparent');
+  g.fillStyle=r;g.fillRect(0,0,W,H);
+  r=g.createRadialGradient(W*.25,H*.8,0,W*.25,H*.8,W*.45);r.addColorStop(0,k.b);r.addColorStop(1,'transparent');
+  g.fillStyle=r;g.fillRect(0,0,W,H);
+}
+function paint(){
+  const k=cols(),s=document.documentElement.style;
+  s.setProperty('--a',k.a);s.setProperty('--b',k.b);
+  drawArt($('#bg'));drawArt($('#art'));
+}
+function applyCfg(c){
+  cfg=c;
+  const d=document.body.classList;
+  d.toggle('noframe',!c.frame);d.toggle('noclock',!c.clock);d.toggle('nonotch',!c.notch);d.toggle('nobg',c.bg==='dark');
+  stage.dataset.mode=c.mode;
+  const s=document.documentElement.style;
+  s.setProperty('--font',FONTS[c.font]||FONTS.sans);s.setProperty('--blur',(c.blur||0)+'px');
+  paint();lastLine=-1;
+}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);net.width=innerWidth*dpr;net.height=innerHeight*dpr;build()}
+function cur(){let i=0;for(let j=0;j<L.length;j++)if(t>=L[j].t)i=j;return i}
+function activeWord(i){
+  const s=L[i].t,e=(L[i+1]?L[i+1].t:np.duration)-.6,ws=L[i].x.split(' ');
+  const tot=ws.reduce((a,w)=>a+w.length+2,0);
+  const p=Math.min(Math.max((t-s)/(e-s),0),1)*tot;
+  let acc=0;
+  for(let k=0;k<ws.length;k++){acc+=ws[k].length+2;if(p<=acc)return k}
+  return ws.length-1;
+}
+function drawNet(now){
+  const W=net.width,H=net.height;x.clearRect(0,0,W,H);
+  if(cfg.mode==='bubbles'||cfg.mode==='focus')return;
+  const i=cur(),ak=activeWord(i),A=cols().a;
+  const vis=nodes.filter(n=>n.li<=i&&n.li>=i-2);
+  const al=n=>{const age=i-n.li;let v=age===0?.9:age===1?.45:.2;if(age===0&&n.k>ak)v=.28;return v};
+  x.lineWidth=dpr;
+  vis.forEach((n,j)=>{
+    [1,2].forEach(d=>{
+      const p=vis[j-d];if(!p)return;
+      x.strokeStyle='rgba(255,236,220,'+(Math.min(al(n),al(p))*.5)+')';
+      x.beginPath();x.moveTo(p.fx*W,p.fy*H);x.lineTo(n.fx*W,n.fy*H);x.stroke();
+    });
+  });
+  let act=null;
+  vis.forEach(n=>{
+    if(n.li===i&&n.k===ak){act=n;return}
+    x.fillStyle='rgba(255,236,220,'+al(n)+')';
+    x.beginPath();x.arc(n.fx*W,n.fy*H,2.4*dpr,0,7);x.fill();
+    x.font=(12*dpr)+'px '+getComputedStyle(document.body).fontFamily;x.textAlign='center';
+    x.fillText(n.w,n.fx*W,n.fy*H-9*dpr);
+  });
+  if(act){
+    const key=i+':'+ak;if(key!==lastKey){lastKey=key;popAt=now}
+    const sc=1+.3*Math.exp(-(now-popAt)/140),size=Math.min(64,innerWidth/9)*dpr*sc;
+    x.font='700 '+size+'px '+getComputedStyle(document.body).fontFamily;
+    const w=x.measureText(act.w).width;
+    const px=Math.min(Math.max(act.fx*W,w/2+20*dpr),W-w/2-20*dpr),py=act.fy*H;
+    x.save();x.shadowColor=A;x.shadowBlur=32*dpr;x.fillStyle=A;x.textAlign='center';
+    x.fillText(act.w,px,py+size*.34);x.restore();
+    const cx=act.fx*W,cy=act.fy*H-size*.95,rot=now/1800;
+    x.strokeStyle=A;x.lineWidth=1.5*dpr;x.beginPath();x.arc(cx,cy,11*dpr,0,7);x.stroke();
+    for(let q=0;q<4;q++){const an=rot+q*Math.PI/2;x.beginPath();x.moveTo(cx+Math.cos(an)*6*dpr,cy+Math.sin(an)*6*dpr);x.lineTo(cx+Math.cos(an)*19*dpr,cy+Math.sin(an)*19*dpr);x.stroke()}
+  }
+}
+function bubbles(i){
+  const b=$('#bub');b.innerHTML='';
+  const f=cfg.mode==='focus',from=f?i-1:i-2,to=f?i+1:i;
+  for(let j=Math.max(0,from);j<=Math.min(L.length-1,to);j++){
+    const d=document.createElement('div');
+    d.className='b'+(j===i?' cur':'');d.textContent=L[j].x;
+    if(f&&j!==i)d.style.opacity=.28;
+    b.appendChild(d);
+  }
+}
+function clock(){
+  const d=new Date();
+  $('#dt').textContent=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  $('#tm').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function ui(){
+  $('#pg').style.width=Math.min(100,t/np.duration*100)+'%';
+  const i=cur();if(i!==lastLine){lastLine=i;bubbles(i)}
+}
+let last=performance.now();
+function tick(now){
+  const dt=Math.min((now-last)/1000,.25);last=now;
+  if(playing){t+=dt;if(t>=np.duration)t=demo?0:np.duration}
+  ui();drawNet(now);requestAnimationFrame(tick);
+}
+function setLyrics(a){L=a.slice().sort((p,q)=>p.t-q.t);build();lastLine=-1}
+function applyArt(){
+  const c=document.createElement('canvas');c.width=c.height=24;
+  const g=c.getContext('2d');g.drawImage(artImg,0,0,24,24);
+  const d=g.getImageData(0,0,24,24).data,px=[];let best=[255,62,165],bs=-1;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sc=mx?(mx-mn)/mx*mx:0;
+    px.push([r,gg,b,sc]);if(sc>bs){bs=sc;best=[r,gg,b]}
+  }
+  let sec=null,ss=-1;
+  for(const q of px){
+    const dist=Math.abs(q[0]-best[0])+Math.abs(q[1]-best[1])+Math.abs(q[2]-best[2]);
+    if(dist>150&&q[3]>ss){ss=q[3];sec=q}
+  }
+  const lift=v=>{const m=Math.max(v[0],v[1],v[2])||1,f=Math.max(1,200/m);return 'rgb('+v.slice(0,3).map(n=>Math.min(255,Math.round(n*f))).join(',')+')'};
+  dyn={a:lift(best),b:lift(sec||[best[2],best[0],best[1]])};
+  paint();
+}
+function onTrack(tr){
+  demo=false;
+  const key=tr.title+'|'+tr.artist;if(key!==curKey){curKey=key;t=0}
+  np=Object.assign(np,{title:tr.title,artist:tr.artist,duration:tr.duration||600});
+  $('#ti').textContent=np.title;$('#ar').textContent=np.artist;
+  setLyrics(tr.lyrics&&tr.lyrics.length?tr.lyrics:[{t:0,x:tr.lyrics?'no synced lyrics found for this song':'finding lyrics'}]);
+  if(tr.art){const im=new Image();im.onload=()=>{artImg=im;applyArt()};im.src=tr.art}
+  else{artImg=null;dyn=null;paint()}
+}
+function onTick(s){
+  if(s.duration>0)np.duration=s.duration;
+  if(Math.abs(t-s.position)>.3)t=s.position;
+  playing=!!s.playing;
+}
+addEventListener('message',e=>{
+  const d=e.data;if(!d)return;
+  if(d.lwcfg)applyCfg(resolveCfg(d.lwcfg.theme,d.lwcfg.custom));
+  if(d.lwtrack)onTrack(d.lwtrack);
+  if(d.lwtick)onTick(d.lwtick);
+});
+if(window.bridge&&!location.search.includes('preview')){
+  bridge.onTrack(onTrack);bridge.onTick(onTick);
+  bridge.onCfg(c=>applyCfg(resolveCfg(c.theme,c.custom)));
+}
+addEventListener('resize',resize);
+$('#ti').textContent=np.title;$('#ar').textContent=np.artist;
+build();resize();applyCfg(cfg);clock();setInterval(clock,1000);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
